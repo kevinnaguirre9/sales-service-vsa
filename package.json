@@ -11,7 +11,9 @@
     "testResultsProcessor": "jest-sonar-reporter"
   },
   "dependencies": {
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "awilix-express": "^9.0.1",
+    "awilix": "^10.0.1"
   },
   "devDependencies": {
     "jest": "^29.7.0",
