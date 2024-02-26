@@ -1,5 +1,8 @@
 const router = require('express').Router();
-const {PostStudent} = require("../Controllers");
+const {
+    PostStudent,
+    GetStudent
+} = require("../Controllers");
 
 
 router.post('/', function (req, res) {
@@ -7,8 +10,7 @@ router.post('/', function (req, res) {
 });
 
 router.get('/', function (req, res) {
-    console.log(PostStudent.createStudentService.exec());
-    res.send()
+    GetStudent.exec(req, res);
 });
 
 module.exports = router;
