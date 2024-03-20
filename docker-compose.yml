@@ -1,9 +1,82 @@
-version: '3'
+version: '3.5'
 
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
+      target: dependency-base
+    working_dir: /app
+    container_name: sales-service
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    depends_on:
+      - database
+    volumes:
+      - ./:/app
     ports:
-      - "3005:80"
+      - ${APP_FORWARD_PORT:-8080}:3000
+    networks:
+      - sales-network
+
+  database:
+    image: postgres:16-alpine3.19
+    container_name: retail-db-server
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${DB_USER:-"root"}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-"secret"}
+      - POSTGRES_DB=${DB_NAME:-"sales_db"}
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+    networks:
+      - sales-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin-container-app
+    restart: unless-stopped
+    depends_on:
+      - database
+    ports:
+      - ${PGADMIN_FORWARD_PORT:-8081}:80
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - sales-network
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    hostname: retail-rabbitmq
+    container_name: retail-rabbitmq
+    tty: true
+    ports:
+      - "5672:5672"
+      - "${RABBITMQ_FORWARD_MANAGEMENT_PORT:-15672}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-"guest"}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-"guest"}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-"/"}
+    volumes:
+      - 'rabbitmq-data:/var/lib/rabbitmq'
+    networks:
+      - sales-network
+
+volumes:
+  postgresql-data:
+    driver: local
+  rabbitmq-data:
+    driver: local
+  pgadmin-data:
+    driver: local
+
+networks:
+  sales-network:
+    name: retail-network
+    external: true

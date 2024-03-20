@@ -1,4 +1,4 @@
-const container = require('../../Providers/Provider');
+const container = require('../../providers/Provider');
 
 const PostStudent = container.resolve('PostStudent');
 

@@ -1,13 +1,23 @@
-FROM node:21.6.0
+ARG NODE_VERSION=node:21.6.0
 
-WORKDIR /usr/src/app
+FROM $NODE_VERSION AS dependency-base
 
-COPY package*.json ./
+RUN mkdir -p /app
+WORKDIR /app
 
-RUN npm install
+COPY package*.json .
+
+FROM dependency-base AS production-base
+
+RUN npm ci --omit=dev
 
 COPY . .
 
-EXPOSE 80
+RUN npm run build
 
-CMD ["npm", "start"]
+FROM production-base as production
+
+# Copy production build
+COPY --from=production-base /app/dist/ ./dist/
+
+EXPOSE 3000
