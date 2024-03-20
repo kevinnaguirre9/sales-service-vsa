@@ -1,4 +1,5 @@
 const express = require('express');
+const sequelize = require('./config/db-connection')
 
 // const routes = require('./Api/Routes');
 
@@ -20,6 +21,17 @@ app.get('/', (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server is up and running on port ${PORT}`);
-});
+sequelize.authenticate()
+    .then(
+        () => {
+            // const server = http.createServer(app);
+            // server.listen(port);
+            app.listen(PORT, () => {
+                console.log(`Server is up and running on port ${PORT}`);
+            });
+        },
+    )
+    .catch(err => {
+        console.error('Unable to connect to the database:', err);
+        console.error('Cancelling app server launch');
+    });
