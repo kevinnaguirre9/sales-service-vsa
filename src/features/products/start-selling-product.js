@@ -1,8 +1,9 @@
-const router = require('express').Router();
-const container = require('../../../providers/app-service-provider');
+class StartSellingProductHttpController {
 
-class StartSellingProductController {
-
+    /**
+     *
+     * @param {StartSellingProductHandler} StartSellingProductHandler
+     */
     constructor({StartSellingProductHandler}) {
         this.handler = StartSellingProductHandler;
     }
@@ -24,8 +25,18 @@ class StartSellingProductController {
     }
 }
 
+//@TODO: use something like https://github.com/typestack/class-validator
+//@see also https://github.com/typestack/class-transformer
+//@see also https://docs.nestjs.com/techniques/validation#auto-validation
+class StartSellingProductCommandValidator {}
+
 
 class StartSellingProductCommand {
+    /**
+     *
+     * @param {string} productId
+     * @param {number} price
+     */
     constructor(productId, price) {
         this.productId = productId;
         this.price = price;
@@ -36,17 +47,14 @@ class StartSellingProductCommand {
 class StartSellingProductHandler {
 
     /**
-     * @param command
+     * @param { StartSellingProductCommand } command
      * @returns {Promise<void>}
      */
     async handle(command) {
         const Product = Product.create(command.productId);
         Product.startSelling(command.price);
-        Product.save();
+        await Product.save();
     }
 }
 
-//@TODO: maybe we can just export the controller and then create a features/product/route.js which the routing logic
-router.post('/', container.resolve('StartSellingProductController').handle);
-
-module.exports = router;
+module.exports = StartSellingProductHttpController;
