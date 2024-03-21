@@ -1,29 +1,28 @@
+const ProductModel = require('../../models/product/product');
+// const EventCollector = require('../../models/common/events-collector');
+
 class StartSellingProductHttpController {
 
-    /**
-     *
-     * @param {StartSellingProductHandler} StartSellingProductHandler
-     */
-    constructor({StartSellingProductHandler}) {
-        this.handler = StartSellingProductHandler;
+    constructor({startSellingProductHandler}) {
+        this.handler = startSellingProductHandler;
     }
 
-    /**
-     *
-     * @param req
-     * @param res
-     * @returns {Promise<void>}
-     */
     async handle(req, res) {
-        const { productId, price } = req.body;
+        const { product_id, price } = req.body;
 
-        const command  = new StartSellingProductCommand(productId, price);
+        const command = new StartSellingProductCommand(product_id, price);
 
         await this.handler.handle(command);
 
         res.status(200).send('Product is now for sale');
     }
 }
+
+//If the nature of starting selling a product is message-driven,
+// then we can add a processor class over here
+// and export it as part of the module.
+class StartSellingProductProcessor {}
+
 
 //@TODO: use something like https://github.com/typestack/class-validator
 //@see also https://github.com/typestack/class-transformer
@@ -38,7 +37,7 @@ class StartSellingProductCommand {
      * @param {number} price
      */
     constructor(productId, price) {
-        this.productId = productId;
+        this.productId = productId; //productId comes from clients so that we can use it for deduplication
         this.price = price;
     }
 }
@@ -51,10 +50,19 @@ class StartSellingProductHandler {
      * @returns {Promise<void>}
      */
     async handle(command) {
-        const Product = Product.create(command.productId);
-        Product.startSelling(command.price);
-        await Product.save();
+
+        const product = ProductModel.startSelling(command.productId, command.price);
+
+        await product.save();
+
+        //TODO: transactional outbox
+        //TODO: save events here or add an HTTP middleware to save events from a kind of PendingEvents collection.
+        // Product.events.forEach(Event => Event.save());
     }
 }
 
-module.exports = StartSellingProductHttpController;
+module.exports = {
+    StartSellingProductHttpController,
+    StartSellingProductProcessor,
+    StartSellingProductHandler,
+}

@@ -1,3 +1,7 @@
+const sequelize = require("../../../config/db-connection");
+const { Model, DataTypes, Sequelize } = require("sequelize");
+// import { v4 as uuidv4 } from 'uuid';
+
 const EventCollector = require('../common/events-collector');
 const {
     ProductAvailableForSale,
@@ -7,16 +11,21 @@ const {
     ProductNotAvailableForSale
 } = require('./product-events');
 
-class Product {
+class Product extends Model {
+
+    events = [];
 
     static startSelling(productId, price) {
-        const Product = new Product();
+        const product = Product.build({
+            productId: productId,
+            price: price,
+            forSale: true
+        });
 
-        this.productId = productId;
-        this.price = price;
-        this.forSale = true;
+        product.events.push(new ProductAvailableForSale(product.productId));
+        // EventCollector.recordThat(new ProductAvailableForSale(this.productId));
 
-        EventCollector.recordThat(new ProductAvailableForSale(this.productId));
+        return product;
     }
 
     increaseProductPrice(increaseBy) {
@@ -61,3 +70,27 @@ class Product {
         EventCollector.recordThat(new ProductAvailableForSale(this.productId));
     }
 }
+
+/**
+ * The Product model on the Sales context is just composed
+ * by the productId, price and forSale fields.
+ * All product details reside in the
+ * Product Catalog context.
+ */
+Product.init({
+    productId: {
+        type: DataTypes.UUID,
+        allowNull: false
+    },
+    price: {
+        type: DataTypes.DOUBLE,
+        allowNull: false
+    },
+    forSale: DataTypes.BOOLEAN
+}, {
+    sequelize,
+    underscored: true,
+    modelName: 'Product',
+});
+
+module.exports = Product;

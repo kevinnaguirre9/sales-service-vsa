@@ -1,25 +1,22 @@
+require("dotenv").config();
+
 const express = require('express');
 const sequelize = require('./config/db-connection')
 
-// const routes = require('./Api/Routes');
-
 const { scopePerRequest } = require('awilix-express');
-
-// const container = require('./providers/Provider');
+const container = require('./providers/app-service-provider');
+const routes = require('./src/features/routes');
 
 const app = express();
 
-// Registra el contenedor en la aplicación Express
-// app.use(scopePerRequest(container));
+app.use(express.json({ extended: true }));
+app.use(express.urlencoded({ extended: true }));
+app.use(scopePerRequest(container));
 
-app.get('/', (req, res) => {
-    res.send('Hello World!')
-})
+app.get('/', (req, res) => { res.send('Server is up and running!') });
+app.use('/api/v1', routes);
 
-// define route
-// app.use('/', routes);
-
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.APP_PORT || 3000;
 
 sequelize.authenticate()
     .then(
