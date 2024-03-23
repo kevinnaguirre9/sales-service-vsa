@@ -10,13 +10,17 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       product_id: {
-        type: Sequelize.UUID
+        type: Sequelize.UUID,
+        allowNull: false,
+        unique: true,
       },
       price: {
-        type: Sequelize.DOUBLE,
+        type: Sequelize.DECIMAL(20, 2),
+        allowNull: false
       },
       for_sale: {
-        type: Sequelize.BOOLEAN
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
       },
       created_at: {
         type: Sequelize.DATE,

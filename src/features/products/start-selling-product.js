@@ -3,7 +3,10 @@ const ProductModel = require('../../models/product/product');
 
 class StartSellingProductHttpController {
 
-    constructor({startSellingProductHandler}) {
+    /**
+     * @param {StartSellingProductHandler} startSellingProductHandler
+     */
+    constructor(startSellingProductHandler) {
         this.handler = startSellingProductHandler;
     }
 

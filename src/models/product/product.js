@@ -83,13 +83,21 @@ Product.init({
         allowNull: false
     },
     price: {
-        type: DataTypes.DOUBLE,
+        type: DataTypes.DECIMAL,
         allowNull: false
     },
-    forSale: DataTypes.BOOLEAN
+    forSale: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+    },
+    createdAt: {
+        type: DataTypes.DATE,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+    }
 }, {
     sequelize,
     underscored: true,
+    timestamps: false,
     modelName: 'Product',
 });
 

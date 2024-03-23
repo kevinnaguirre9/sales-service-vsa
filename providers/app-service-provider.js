@@ -1,10 +1,10 @@
-const { createContainer, asClass } = require('awilix');
+const { createContainer, asClass, InjectionMode } = require('awilix');
 const {
     StartSellingProductHttpController,
     StartSellingProductHandler
 } = require('../src/features/products/start-selling-product');
 
-const container = createContainer().createScope();
+const container = createContainer({ injectionMode: InjectionMode.CLASSIC }).createScope()
 
 container.register({
     startSellingProductHandler: asClass(StartSellingProductHandler),
