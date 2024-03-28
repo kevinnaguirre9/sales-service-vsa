@@ -5,7 +5,7 @@ FROM $NODE_VERSION AS dependency-base
 RUN mkdir -p /app
 WORKDIR /app
 
-COPY package*.json .
+COPY package*.json ./
 
 FROM dependency-base AS production-base
 

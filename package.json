@@ -8,9 +8,6 @@
     "dev": "nodemon app.js",
     "test": "jest --coverage"
   },
-  "jest": {
-    "testResultsProcessor": "jest-sonar-reporter"
-  },
   "dependencies": {
     "awilix": "^10.0.1",
     "awilix-express": "^9.0.1",
