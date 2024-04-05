@@ -3,13 +3,9 @@ const { Model, DataTypes, Sequelize } = require("sequelize");
 const { v4: uuidv4 } = require('uuid');
 
 const EventCollector = require('../common/events-collector');
-// const {
-//     ProductAvailableForSale,
-//     FlashSaleStarted,
-//     ProductPriceIncreased,
-//     ProductPriceDecreased,
-//     ProductNotAvailableForSale
-// } = require('./product-events');
+const {
+    InvoiceGenerated,
+} = require('./invoice-events');
 
 class Invoice extends Model {
 
@@ -27,7 +23,7 @@ class Invoice extends Model {
         });
 
         // invoice.events.push();
-        // EventCollector.recordThat();
+        EventCollector.recordThat(new InvoiceGenerated(invoice));
 
         return invoice;
     }
