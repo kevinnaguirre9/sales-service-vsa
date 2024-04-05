@@ -1,6 +1,6 @@
 const sequelize = require("../../../config/db-connection");
 const { Model, DataTypes, Sequelize } = require("sequelize");
-// import { v4 as uuidv4 } from 'uuid';
+const { v4: uuidv4 } = require('uuid');
 
 const EventCollector = require('../common/events-collector');
 // const {
@@ -22,7 +22,8 @@ class Invoice extends Model {
 
         const invoice = Invoice.build({
             productsId: productsId,
-            ammount: ammount
+            ammount: ammount,
+            uuid : uuidv4()
         });
 
         // invoice.events.push();
@@ -41,6 +42,10 @@ class Invoice extends Model {
  * Product Catalog context.
  */
 Invoice.init({
+    uuid: {
+        type: DataTypes.UUID,
+        allowNull: false
+    },
     productsId: {
         type: DataTypes.JSON,
         allowNull: false
