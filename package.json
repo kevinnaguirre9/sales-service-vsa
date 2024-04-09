@@ -6,10 +6,7 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "test": "jest --coverage"
-  },
-  "jest": {
-    "testResultsProcessor": "jest-sonar-reporter"
+    "test": "jest --coverage --silent"
   },
   "dependencies": {
     "awilix": "^10.0.1",
