@@ -1,8 +1,5 @@
 const sequelize = require("../../../config/db-connection");
 const { Model, DataTypes, Sequelize } = require("sequelize");
-// import { v4 as uuidv4 } from 'uuid';
-
-const EventCollector = require('../common/events-collector');
 const {
     ProductAvailableForSale,
     FlashSaleStarted,
@@ -10,9 +7,13 @@ const {
     ProductPriceDecreased,
     ProductNotAvailableForSale
 } = require('./product-events');
+const { Event } = require('../../models/common/messages');
 
 class Product extends Model {
 
+    /**
+     * @type {Event[]}
+     */
     events = [];
 
     static startSelling(productId, price) {
@@ -22,15 +23,15 @@ class Product extends Model {
             forSale: true
         });
 
-        product.events.push(new ProductAvailableForSale(product.productId));
         // EventCollector.recordThat(new ProductAvailableForSale(this.productId));
+        product.events.push(new ProductAvailableForSale(product.productId));
 
         return product;
     }
 
     increaseProductPrice(increaseBy) {
         this.price += increaseBy;
-        EventCollector.recordThat(new ProductPriceIncreased(this.productId, increaseBy));
+        this.events.push(new ProductPriceIncreased(this.productId, increaseBy));
     }
 
     decreaseProductPrice(decreaseBy) {
@@ -38,7 +39,7 @@ class Product extends Model {
         //@TODO e.g. this.price = this.price.decreaseBy(-15.5),
         //@TODO which will return a new instance of the VO.
         this.price += decreaseBy;
-        EventCollector.recordThat(new ProductPriceDecreased(this.productId, decreaseBy));
+        this.events.push(new ProductPriceDecreased(this.productId, decreaseBy));
     }
 
     flashSale(price, duration) {
@@ -49,7 +50,7 @@ class Product extends Model {
 
         this.price = price;
 
-        EventCollector.recordThat(new FlashSaleStarted(this.productId, new Date() + duration));
+        this.events.push(new FlashSaleStarted(this.productId, new Date() + duration));
     }
 
     markProductAsNotForSale() {
@@ -58,7 +59,7 @@ class Product extends Model {
         }
 
         this.forSale = false;
-        EventCollector.recordThat(new ProductNotAvailableForSale(this.productId));
+        this.events.push(new ProductNotAvailableForSale(this.productId));
     }
 
     markProductAsForSale() {
@@ -67,20 +68,20 @@ class Product extends Model {
         }
 
         this.forSale = true;
-        EventCollector.recordThat(new ProductAvailableForSale(this.productId));
+        this.events.push(new ProductAvailableForSale(this.productId));
     }
 }
 
-/**
- * The Product model on the Sales context is just composed
- * by the productId, price and forSale fields.
- * All product details reside in the
- * Product Catalog context.
- */
 Product.init({
+    id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true
+    },
     productId: {
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: false,
+        unique: true,
     },
     price: {
         type: DataTypes.DECIMAL,
