@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
+    "dispatch-messages": "node src/infrastructure/message-bus/dispatch-messages.js",
     "test": "jest --coverage --silent"
   },
   "dependencies": {

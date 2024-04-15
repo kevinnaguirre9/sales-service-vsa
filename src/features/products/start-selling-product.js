@@ -1,5 +1,6 @@
 const ProductModel = require('../../models/product/product');
-// const EventCollector = require('../../models/common/events-collector');
+const sequelize = require("../../../config/db-connection");
+const { OutboxMessageRepository } = require('../../infrastructure/message-bus/outbox-message-repository');
 
 class StartSellingProductHttpController {
 
@@ -21,26 +22,15 @@ class StartSellingProductHttpController {
     }
 }
 
-//If the nature of starting selling a product is message-driven,
-// then we can add a processor class over here
-// and export it as part of the module.
-class StartSellingProductProcessor {}
-
-
-//@TODO: use something like https://github.com/typestack/class-validator
-//@see also https://github.com/typestack/class-transformer
-//@see also https://docs.nestjs.com/techniques/validation#auto-validation
-class StartSellingProductCommandValidator {}
-
 
 class StartSellingProductCommand {
+
     /**
-     *
      * @param {string} productId
      * @param {number} price
      */
     constructor(productId, price) {
-        this.productId = productId; //productId comes from clients so that we can use it for deduplication
+        this.productId = productId;
         this.price = price;
     }
 }
@@ -49,23 +39,30 @@ class StartSellingProductCommand {
 class StartSellingProductHandler {
 
     /**
+     * @param {OutboxMessageRepository} outboxMessageRepository
+     */
+    constructor(outboxMessageRepository) {
+        this.outbox = outboxMessageRepository;
+    }
+
+    /**
      * @param { StartSellingProductCommand } command
      * @returns {Promise<void>}
      */
     async handle(command) {
 
-        const product = ProductModel.startSelling(command.productId, command.price);
+        await sequelize.transaction(async (t) => {
 
-        await product.save();
+            const product = ProductModel.startSelling(command.productId, command.price);
 
-        //TODO: transactional outbox
-        //TODO: save events here or add an HTTP middleware to save events from a kind of PendingEvents collection.
-        // Product.events.forEach(Event => Event.save());
+            await product.save({transaction: t});
+
+            await this.outbox.store(product.events, {transaction: t});
+        });
     }
 }
 
 module.exports = {
     StartSellingProductHttpController,
-    StartSellingProductProcessor,
     StartSellingProductHandler,
 }

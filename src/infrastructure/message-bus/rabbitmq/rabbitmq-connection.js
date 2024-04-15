@@ -1,38 +1,17 @@
-//rabbitmq connection class with queues and exchanges capabilities
-
-const amqp = require('amqplib');
 
 class RabbitMQConnection {
 
-    /**
-     *
-     * @param {string} uri
-     */
-    constructor(uri) {
-        this.uri = uri;
+    connect() {
+        console.log('connecting to RabbitMQ');
     }
 
-    async connect() {
-        return await amqp.connect(this.uri);
+    publish(message) {
+        console.log('publishing message', message);
     }
 
-    async createChannel(connection) {
-        return await connection.createChannel();
-    }
-
-    async assertQueue(channel, queue) {
-        return await channel.assertQueue(queue);
-    }
-
-    async assertExchange(channel, exchange, type) {
-        return await channel.assertExchange(exchange, type);
-    }
-
-    async bindQueue(channel, queue, exchange, routingKey) {
-        return await channel.bindQueue(queue, exchange, routingKey);
-    }
-
-    async sendToQueue(channel, queue, message) {
-        return await channel.sendToQueue(queue, Buffer.from(JSON.stringify(message)));
+    close() {
+        console.log('closing RabbitMQ connection');
     }
 }
+
+module.exports = RabbitMQConnection;
