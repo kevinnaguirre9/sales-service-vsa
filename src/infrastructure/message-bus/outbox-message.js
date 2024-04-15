@@ -5,9 +5,13 @@ const DomainEvent = require('../../models/common/messages');
 //@TODO see https://masstransit.io/documentation/patterns/transactional-outbox
 class OutboxMessage extends Model {
 
-    markAsDispatched() {
+    markAsSent() {
         this.status = OutboxMessageStatus.SENT;
-        this.dispatchedAt = new Date();
+        this.sentAt = new Date();
+    }
+
+    getBody() {
+        return this.body;
     }
 }
 

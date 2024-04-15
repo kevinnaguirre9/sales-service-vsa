@@ -1,33 +1,59 @@
-//rabbitmq message message-bus with capabilities to sendLocal and Publish
-//like NserviceBus
-
-const amqp = require('amqplib');
+const RabbitMQConnection = require('./rabbitmq-connection');
+const sequelize = require("../../../../config/db-connection");
 
 class RabbitMQMessageBus {
 
     /**
-     * 
-     * @param {string} uri 
+     * @param {RabbitMQConnection} rabbitmqConnection
      */
-    constructor(uri) {
-        this.uri = uri;
+    constructor(rabbitmqConnection) {
+        this.connection = rabbitmqConnection;
     }
 
-    async sendLocal(queue, message) {
-        const connection = await amqp.connect(this.uri);
-        const channel = await connection.createChannel();
-        await channel.assertQueue(queue);
-        channel.sendToQueue(queue, Buffer.from(JSON.stringify(message)));
+    async send(message) {
+        console.log('sending message', message);
     }
 
-    async publish(exchange, message) {
+    async sendLocal(message) {
+        console.log('sending message to local queue', message);
+    }
 
-        //also check if this message needs to be routed to a specific queue
-        //using the
+    /**
+     * @param {OutboxMessage[]} messages
+     * @returns {Promise<void>}
+     */
+    async publish(messages) {
+        if (!messages.length > 0) {
+            return;
+        }
 
-        const connection = await amqp.connect(this.uri);
-        const channel = await connection.createChannel();
-        await channel.assertExchange(exchange, 'fanout');
-        channel.publish(exchange, '', Buffer.from(JSON.stringify(message)));
+        //@todo: maybe use a setTimeout and just connect once
+        // that is, no scheduled job would be needed.
+        this.connection.connect();
+
+        for(const message of messages) {
+            await this.publisher()(message);
+        }
+
+        this.connection.close();
+    }
+
+    publisher() {
+        return async (outboxMessage) => {
+            try {
+                await this.connection.publish(outboxMessage.getBody());
+
+                //@todo: ack handler callback
+                await outboxMessage.markAsSent();
+                await outboxMessage.save();
+            } catch (error) {
+                console.error(
+                    `Error while dispatching message ${outboxMessage.type} with id ${outboxMessage.messageId}`,
+                    error
+                );
+            }
+        }
     }
 }
+
+module.exports = RabbitMQMessageBus;
