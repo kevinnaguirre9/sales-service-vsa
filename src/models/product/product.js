@@ -1,4 +1,4 @@
-const sequelize = require("../../../config/db-connection");
+const sequelize = require("../../infrastructure/database/db-connection");
 const { Model, DataTypes, Sequelize } = require("sequelize");
 const {
     ProductAvailableForSale,

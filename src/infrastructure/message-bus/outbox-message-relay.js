@@ -1,6 +1,5 @@
 const { OutboxMessageRepository } = require('../../infrastructure/message-bus/outbox-message-repository');
 const { RabbitMQMessageBus } = require('./rabbitmq/rabbitmq-message-bus');
-const sequelize = require("../../../config/db-connection");
 
 class OutboxMessageRelay {
 

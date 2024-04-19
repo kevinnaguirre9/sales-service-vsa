@@ -1,7 +1,7 @@
 const {GenerateInvoiceHandler, GenerateInvoiceCommand} = require("../../../src/features/invoice/generate-invoice-handler")
 const Invoice = require("../../../src/models/invoice/invoice")
 const { v4: uuidv4 } = require('uuid');
-const sequelize = require("../../../config/db-connection");
+const sequelize = require("../../../src/infrastructure/database/db-connection");
 
 describe('Generate invoice handler test', () => {
 

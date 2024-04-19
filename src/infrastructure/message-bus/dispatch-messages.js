@@ -1,8 +1,8 @@
 //Bootstrap service
 require("dotenv").config();
 
-const sequelize = require('../../../config/db-connection');
-const container = require('../../../providers/app-service-provider');
+const sequelize = require("../database/db-connection");
+const container = require('../providers/app-service-provider');
 const { OutboxMessageRelay } = require('../../infrastructure/message-bus/outbox-message-relay');
 
 

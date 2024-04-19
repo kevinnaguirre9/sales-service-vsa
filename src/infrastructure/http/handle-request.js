@@ -1,4 +1,4 @@
-const container = require("./app-service-provider");
+const container = require("../providers/app-service-provider");
 
 const handleRequest = (controllerName, methodName) => async (req, res) => {
     const controller = container.resolve(controllerName);

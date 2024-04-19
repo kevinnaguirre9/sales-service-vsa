@@ -1,5 +1,5 @@
 const ProductModel = require('../../models/product/product');
-const sequelize = require("../../../config/db-connection");
+const sequelize = require("../../infrastructure/database/db-connection");
 const { OutboxMessageRepository } = require('../../infrastructure/message-bus/outbox-message-repository');
 
 class StartSellingProductHttpController {

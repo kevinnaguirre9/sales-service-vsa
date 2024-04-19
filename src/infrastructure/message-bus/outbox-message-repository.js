@@ -1,4 +1,3 @@
-const sequelize = require("../../../config/db-connection");
 const { Message } = require('../../models/common/messages');
 const { OutboxMessage, OutboxMessageStatus } = require('./outbox-message');
 
