@@ -1,11 +1,11 @@
 const { createContainer, asClass, InjectionMode } = require('awilix');
 const {StartSellingProductHttpController,
     StartSellingProductHandler
-} = require('../src/features/products/start-selling-product');
-const OutboxMessageRepository = require("../src/infrastructure/message-bus/outbox-message-repository");
-const OutboxMessageRelay = require("../src/infrastructure/message-bus/outbox-message-relay");
-const RabbitMQMessageBus = require("../src/infrastructure/message-bus/rabbitmq/rabbitmq-message-bus");
-const RabbitMQConnection = require("../src/infrastructure/message-bus/rabbitmq/rabbitmq-connection");
+} = require('../../features/products/start-selling-product');
+const OutboxMessageRepository = require("../message-bus/outbox-message-repository");
+const OutboxMessageRelay = require("../message-bus/outbox-message-relay");
+const RabbitMQMessageBus = require("../message-bus/rabbitmq/rabbitmq-message-bus");
+const RabbitMQConnection = require("../message-bus/rabbitmq/rabbitmq-connection");
 
 const container = createContainer({ injectionMode: InjectionMode.CLASSIC }).createScope()
 
@@ -15,7 +15,7 @@ container.register({
     outboxMessageRepository: asClass(OutboxMessageRepository),
     rabbitmqConnection: asClass(RabbitMQConnection),
     rabbitmqMessageBus: asClass(RabbitMQMessageBus),
-    outboxMessageRelay: asClass(OutboxMessageRelay),
+    outboxMessageRelay: asClass(OutboxMessageRelay), 
 })
 
 // container.loadModules([

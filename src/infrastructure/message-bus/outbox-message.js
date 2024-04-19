@@ -1,4 +1,4 @@
-const sequelize = require("../../../config/db-connection");
+const sequelize = require("../database/db-connection");
 const { Model, DataTypes, Sequelize } = require("sequelize");
 const DomainEvent = require('../../models/common/messages');
 

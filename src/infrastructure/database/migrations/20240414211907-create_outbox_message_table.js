@@ -1,6 +1,6 @@
 'use strict';
 
-const { OutboxMessageStatus } = require('../../src/infrastructure/message-bus/outbox-message');
+const { OutboxMessageStatus } = require('../../message-bus/outbox-message');
 
 
 /** @type {import('sequelize-cli').Migration} */

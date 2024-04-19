@@ -1,11 +1,11 @@
 require("dotenv").config();
 
 const express = require('express');
-const sequelize = require('./config/db-connection')
+const sequelize = require('../database/db-connection');
 
 const { scopePerRequest } = require('awilix-express');
-const container = require('./providers/app-service-provider');
-const routes = require('./src/features/routes');
+const container = require('../providers/app-service-provider');
+const routes = require('../../features/routes');
 
 const app = express();
 

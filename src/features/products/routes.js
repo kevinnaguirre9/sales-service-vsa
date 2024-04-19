@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { handleRequest } = require('../../../providers/handle-http-request');
+const { handleRequest } = require('../../infrastructure/http/handle-request');
 
 router.post('/start-selling', handleRequest('startSellingProductController'));
 

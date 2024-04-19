@@ -1,5 +1,5 @@
 const RabbitMQConnection = require('./rabbitmq-connection');
-const sequelize = require("../../../../config/db-connection");
+const sequelize = require("../../database/db-connection");
 
 class RabbitMQMessageBus {
 
