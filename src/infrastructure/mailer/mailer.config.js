@@ -1,3 +1,9 @@
+require("dotenv").config();
+
+/**
+ * You'll must add the necesary configuration to other implementations
+ *
+ */
 module.exports = {
     default_mailer: process.env.MAIL_MAILER || 'smtp',
     default_auth: process.env.MAIL_AUTH || 'login',
