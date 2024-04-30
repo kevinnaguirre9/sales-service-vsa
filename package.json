@@ -7,7 +7,7 @@
     "start": "node src/infrastructure/http/app.js",
     "dev": "nodemon src/infrastructure/http/app.js",
     "dispatch-messages": "node src/infrastructure/message-bus/dispatch-messages.js",
-    "test": "jest --coverage --silent"
+    "test": "jest --coverage --silent --detectOpenHandles"
   },
   "dependencies": {
     "awilix": "^10.0.1",
