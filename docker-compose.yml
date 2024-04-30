@@ -68,6 +68,12 @@ services:
     networks:
       - sales-network
 
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "${SMTP_MAILHOG_FORWARD_PORT:-1025}:1025"  # SMTP port
+      - "${UI_MAILHOG_FORWARD_PORT:-8025}:8025"  # HTTP UI port
+
 volumes:
   postgresql-data:
     driver: local
