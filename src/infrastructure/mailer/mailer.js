@@ -45,7 +45,7 @@ class Mailer {
      */
     static async send(payload){
 
-        return await Mailer.#instance.transporter.sendMail(payload);
+        return await Mailer.instance().transporter.sendMail(payload);
     }
 
 }
