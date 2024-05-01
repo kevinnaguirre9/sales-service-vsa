@@ -4,11 +4,21 @@ const { v4: uuidv4 } = require('uuid');
 const sequelize = require("../../../src/infrastructure/database/db-connection");
 const container = require("../../../src/infrastructure/providers/app-service-provider");
 const InvoiceFactory = require("../../../src/infrastructure/database/factories/invoice-factory")
+const Mailer = require("../../../src/infrastructure/mailer/mailer")
 
 describe('Generate invoice handler test', () => {
 
+    beforeEach(async () => {
+
+        jest.spyOn(Mailer, 'send').mockReturnValue(true);
+
+    });
+
     afterEach(async () => {
+
         await sequelize.truncate({ cascade: true });
+
+        jest.spyOn(Mailer, 'send').mockRestore()
     });
 
     /**
@@ -29,7 +39,8 @@ describe('Generate invoice handler test', () => {
 
         const SendinvoiceEmail = await sendEmailOnGeneratedInvoiceHandler.handle(commandSendEmailOnGeneratedInvoice);
 
-        expect(SendinvoiceEmail).not.toBeNull();
+        expect(SendinvoiceEmail).toBeTruthy();
+        expect(Mailer.send).toHaveBeenCalled()
 
     });
 
