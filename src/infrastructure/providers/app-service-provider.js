@@ -6,6 +6,7 @@ const OutboxMessageRepository = require("../message-bus/outbox-message-repositor
 const OutboxMessageRelay = require("../message-bus/outbox-message-relay");
 const RabbitMQMessageBus = require("../message-bus/rabbitmq/rabbitmq-message-bus");
 const RabbitMQConnection = require("../message-bus/rabbitmq/rabbitmq-connection");
+const {GenerateInvoiceHandler} = require("../../features/invoice/generate-invoice-handler")
 
 const container = createContainer({ injectionMode: InjectionMode.CLASSIC }).createScope()
 
@@ -15,7 +16,8 @@ container.register({
     outboxMessageRepository: asClass(OutboxMessageRepository),
     rabbitmqConnection: asClass(RabbitMQConnection),
     rabbitmqMessageBus: asClass(RabbitMQMessageBus),
-    outboxMessageRelay: asClass(OutboxMessageRelay), 
+    outboxMessageRelay: asClass(OutboxMessageRelay),
+    generateInvoiceHandler: asClass(GenerateInvoiceHandler),
 })
 
 // container.loadModules([

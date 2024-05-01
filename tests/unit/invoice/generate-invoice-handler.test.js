@@ -2,6 +2,7 @@ const {GenerateInvoiceHandler, GenerateInvoiceCommand} = require("../../../src/f
 const Invoice = require("../../../src/models/invoice/invoice")
 const { v4: uuidv4 } = require('uuid');
 const sequelize = require("../../../src/infrastructure/database/db-connection");
+const container = require("../../../src/infrastructure/providers/app-service-provider")
 
 describe('Generate invoice handler test', () => {
 
@@ -21,7 +22,7 @@ describe('Generate invoice handler test', () => {
             [randomUUID], "500"
         );
 
-        const generateInvoiceHandler = new GenerateInvoiceHandler()
+        const generateInvoiceHandler = container.resolve("generateInvoiceHandler");
 
         const invoice = await generateInvoiceHandler.handle(generateInvoiceCommand);
 
