@@ -1,4 +1,4 @@
-const Event = require('../common/messages');
+const {Event} = require('../common/messages');
 
 class InvoiceGenerated extends Event {
 

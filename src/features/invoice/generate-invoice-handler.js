@@ -1,4 +1,6 @@
-const Invoice = require("../../models/invoice/invoice")
+const Invoice = require("../../models/invoice/invoice");
+const sequelize = require("../../infrastructure/database/db-connection");
+const { OutboxMessageRepository } = require('../../infrastructure/message-bus/outbox-message-repository');
 
 
 class GenerateInvoiceCommand {
@@ -17,20 +19,28 @@ class GenerateInvoiceCommand {
 class GenerateInvoiceHandler {
 
     /**
+     * @param {OutboxMessageRepository} outboxMessageRepository
+     */
+    constructor(outboxMessageRepository) {
+        this.outbox = outboxMessageRepository;
+    }
+
+    /**
      * @param { GenerateInvoiceCommand } command
-     * @returns {Promise<void>}
+     * @returns {Promise<Invoice>}
      */
     async handle(command) {
 
-        const invoice = Invoice.generateInvoice(command.productsId, command.ammount);
+        return await sequelize.transaction(async (t) => {
 
-        await invoice.save();
+            const invoice = Invoice.generateInvoice(command.productsId, command.ammount);
 
-        return invoice;
+            await invoice.save({transaction: t});
 
-        //TODO: transactional outbox
-        //TODO: save events here or add an HTTP middleware to save events from a kind of PendingEvents collection.
-        // Product.events.forEach(Event => Event.save());
+            await this.outbox.store(invoice.events, {transaction: t});
+
+            return invoice;
+        });
     }
 }
 
